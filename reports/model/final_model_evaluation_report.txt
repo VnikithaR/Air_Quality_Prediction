@@ -1,0 +1,93 @@
+ML-BASED AIR QUALITY PREDICTION SYSTEM
+FINAL MODEL EVALUATION REPORT
+=======================================================
+
+Note: The models use different datasets and prediction targets.
+Their metrics should not be treated as a direct comparison.
+
+Original model comparison
+-------------------------------------------------------
+            Model   MAE   RMSE      R2
+    Random Forest 19.55  36.23  0.8382
+Linear Regression 24.81  39.29  0.8097
+    Decision Tree 28.15  48.69  0.7078
+   Dummy Baseline 89.84 106.12 -0.3879
+
+New dataset model metrics
+-------------------------------------------------------
+                      Model  Train_Records  Test_Records Test_Start_Date Test_End_Date       MAE      RMSE       R2
+Random Forest - New Dataset          61000         15300      2025-12-08    2026-10-09 21.392277 33.132034 0.788251
+
+New dataset AQI-band errors
+-------------------------------------------------------
+AQI_Band  Records        MAE       RMSE
+    0-50      214   6.370031   9.538498
+  51-100     3202  11.860895  18.737399
+ 101-200     9128  18.882680  26.930181
+ 201-300     2011  35.327277  45.817414
+ 301-400      576  47.887948  61.844396
+ 401-500      169 100.428144 124.203629
+
+New dataset feature importance
+-------------------------------------------------------
+                      Feature  Importance
+           numeric__o3_8h_max    0.678886
+          numeric__pm2_5_mean    0.074807
+           numeric__pm10_mean    0.053498
+           numeric__pm2_5_max    0.049999
+            numeric__pm10_max    0.027654
+            numeric__so2_mean    0.021598
+           numeric__dust_mean    0.019848
+           numeric__co_8h_max    0.018630
+            numeric__no2_mean    0.018548
+            numeric__aod_mean    0.018493
+            city__city_Mumbai    0.001554
+           city__city_Kolkata    0.001414
+             city__city_Delhi    0.001049
+              city__city_Agra    0.001006
+          city__city_Amritsar    0.000823
+             city__city_Patna    0.000738
+          city__city_Agartala    0.000684
+       city__city_Bhubaneswar    0.000569
+           city__city_Lucknow    0.000545
+           city__city_Chennai    0.000542
+            city__city_Kanpur    0.000539
+        city__city_Puducherry    0.000491
+             city__city_Kochi    0.000482
+          city__city_Varanasi    0.000447
+         city__city_Prayagraj    0.000446
+          city__city_Ludhiana    0.000432
+        city__city_Chandigarh    0.000385
+             city__city_Jammu    0.000374
+            city__city_Raipur    0.000355
+           city__city_Gwalior    0.000340
+            city__city_Nagpur    0.000320
+city__city_Thiruvananthapuram    0.000316
+          city__city_Srinagar    0.000306
+     city__city_Visakhapatnam    0.000271
+          city__city_Vadodara    0.000269
+            city__city_Jaipur    0.000258
+         city__city_Ahmedabad    0.000222
+           city__city_Madurai    0.000219
+            city__city_Ranchi    0.000215
+         city__city_Bengaluru    0.000200
+         city__city_Hyderabad    0.000187
+          city__city_Dehradun    0.000185
+            city__city_Mysuru    0.000183
+        city__city_Vijayawada    0.000179
+              city__city_Pune    0.000163
+            city__city_Shimla    0.000151
+         city__city_Mangaluru    0.000146
+            city__city_Imphal    0.000132
+            city__city_Nashik    0.000124
+            city__city_Panaji    0.000123
+           city__city_Jodhpur    0.000116
+        city__city_Coimbatore    0.000108
+          city__city_Guwahati    0.000090
+             city__city_Surat    0.000089
+            city__city_Indore    0.000071
+          city__city_Shillong    0.000062
+            city__city_Bhopal    0.000061
+           city__city_Gangtok    0.000037
+        city__city_Port Blair    0.000020
+               city__city_Leh    0.000005

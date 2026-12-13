@@ -1,0 +1,18 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Database files
+*.db
+
+# Machine learning models
+*.pkl
+
+# Temporary files
+*.log
+.DS_Store
+
+# Generated prediction outputs
+reports/model/test_predictions.csv
+reports/model/new_dataset_test_predictions.csv

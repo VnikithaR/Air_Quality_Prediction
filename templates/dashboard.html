@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQI Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b52;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        nav {
+            margin-top: 16px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 12px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 16px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 4px 16px #0000000d;
+            min-width: 0;
+        }
+
+        .summary h3 {
+            margin-top: 0;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #087e8b;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 330px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+        }
+
+        @media (max-width: 750px) {
+            .summary,
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .charts .card[style*="grid-column"] {
+                grid-column: auto !important;
+            }
+        }
+
+        @media (max-width: 420px) {
+            header {
+                padding: 20px 12px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 8px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Air Quality Dashboard</h1>
+    <p>Historical Air Quality Analysis</p>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Predict AQI</a>
+
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+        <!-- History navigation link -->
+        <a href="{{ url_for('history') }}">History</a>
+    </nav>
+</header>
+
+<main>
+    <section class="summary">
+        <div class="card">
+            <h3>Average Historical AQI</h3>
+            <div class="number">{{ average_aqi }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Historical Records</h3>
+            <div class="number">
+                {{ "{:,}".format(total_records) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Cities Covered</h3>
+            <div class="number">{{ total_cities }}</div>
+        </div>
+    </section>
+
+    <section class="charts">
+        <div class="card">
+            <h2>Monthly Average AQI</h2>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>AQI Category Distribution</h2>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>Top 10 Cities by Average AQI</h2>
+            <div class="chart-container">
+                <canvas id="cityChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <p>
+        Charts are calculated from the historical dataset.
+        They describe recorded observations and do not represent
+        live air quality measurements.
+    </p>
+</main>
+
+<footer>
+    MCA Mini Project | Machine Learning-Based AQI Estimation
+</footer>
+
+<script id="dashboard-data" type="application/json">
+{
+    "months": {{ months | tojson }},
+    "monthlyValues": {{ monthly_values | tojson }},
+    "cityNames": {{ city_names | tojson }},
+    "cityValues": {{ city_values | tojson }},
+    "categoryNames": {{ category_names | tojson }},
+    "categoryValues": {{ category_values | tojson }}
+}
+</script>
+
+<script>
+    const dashboardData = JSON.parse(
+        document.getElementById("dashboard-data").textContent
+    );
+
+    const {
+        months,
+        monthlyValues,
+        cityNames,
+        cityValues,
+        categoryNames,
+        categoryValues
+    } = dashboardData;
+
+    // Monthly Average AQI Chart
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: months,
+            datasets: [{
+                label: "Average AQI",
+                data: monthlyValues,
+                borderColor: "#087e8b",
+                backgroundColor: "rgba(8, 126, 139, 0.12)",
+                fill: true,
+                tension: 0.25,
+                pointRadius: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    ticks: {
+                        maxTicksLimit: 12,
+                        maxRotation: 45
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Average AQI"
+                    }
+                }
+            }
+        }
+    });
+
+    // AQI Category Distribution Chart
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: categoryNames,
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: [
+                    "#16a34a",
+                    "#84cc16",
+                    "#eab308",
+                    "#f97316",
+                    "#ea580c",
+                    "#dc2626"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Top 10 Cities by Average AQI Chart
+    new Chart(document.getElementById("cityChart"), {
+        type: "bar",
+        data: {
+            labels: cityNames,
+            datasets: [{
+                label: "Average AQI",
+                data: cityValues,
+                backgroundColor: "#087e8b"
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Average AQI"
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

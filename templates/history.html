@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History</title>
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b52;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-top: 0;
+        }
+
+        nav {
+            margin-top: 16px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Prediction history chart */
+        .chart-container {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-container h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        #historyChart {
+            display: block;
+            width: 100%;
+            max-height: 380px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 380px;
+            max-width: 100%;
+        }
+
+        /* History table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf2f5;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 18px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px 12px;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 8px;
+            }
+
+            .chart-container,
+            .card {
+                padding: 16px;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Prediction History</h1>
+    <p>Previously generated AQI estimates</p>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Predict AQI</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('history') }}">History</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- Prediction History Trend Chart -->
+    <section class="chart-container">
+        <h2>Prediction History Trend</h2>
+
+        {% if predictions %}
+            <div class="chart-wrapper">
+                <canvas id="historyChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty">
+                No prediction history is available to display.
+                Generate a prediction to see the trend chart.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- Existing Prediction History Table -->
+    <section class="card">
+        <h2>Saved Predictions</h2>
+
+        {% if predictions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>City</th>
+                        <th>Predicted AQI</th>
+                        <th>Model Category</th>
+                        <th>Date and Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in predictions %}
+                    <tr>
+                        <td>{{ item["id"] }}</td>
+                        <td>{{ item["city"] }}</td>
+                        <td>
+                            {{ "%.2f"|format(item["predicted_aqi"]) }}
+                        </td>
+                        <td>{{ item["category"] }}</td>
+                        <td>{{ item["created_at"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">
+                No predictions have been saved yet.
+                Go to Predict AQI and generate your first prediction.
+            </p>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    MCA Mini Project | Machine Learning-Based AQI Estimation
+</footer>
+
+<!-- Chart data and initialization -->
+{% if predictions %}
+<script>
+    const labels = JSON.parse('{{ chart_labels | tojson | safe }}');
+    const values = JSON.parse('{{ chart_values | tojson | safe }}');
+    const cities = JSON.parse('{{ chart_cities | tojson | safe }}');
+
+    const canvas = document.getElementById("historyChart");
+
+    new Chart(canvas, {
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Predicted AQI",
+                data: values,
+                borderColor: "#087e8b",
+                backgroundColor: "rgba(8, 126, 139, 0.12)",
+                pointBackgroundColor: "#087e8b",
+                pointBorderColor: "#ffffff",
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderWidth: 2,
+                tension: 0.25,
+                fill: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    display: true
+                },
+
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function(context) {
+                            return "City: " + cities[context.dataIndex];
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Predicted AQI"
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Prediction date and time"
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

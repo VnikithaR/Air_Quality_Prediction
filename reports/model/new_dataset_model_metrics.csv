@@ -1,0 +1,2 @@
+Model,Train_Records,Test_Records,Test_Start_Date,Test_End_Date,MAE,RMSE,R2
+Random Forest - New Dataset,61000,15300,2025-12-08,2026-10-09,21.392277145061726,33.132034050147304,0.7882506561900209

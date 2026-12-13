@@ -1,0 +1,5 @@
+Model,MAE,RMSE,R2
+Random Forest,19.55,36.23,0.8382
+Linear Regression,24.81,39.29,0.8097
+Decision Tree,28.15,48.69,0.7078
+Dummy Baseline,89.84,106.12,-0.3879
